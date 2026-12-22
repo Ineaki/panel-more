@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Panel · More Guitars</title>
+<style>
+  body { font: 18px/1.5 system-ui, sans-serif; color: #17233a; background: #fff; margin: 0; min-height: 100vh; display: grid; place-items: center; }
+  main { max-width: 30rem; padding: 1.5rem; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Panel de More Guitars</h1>
+  <p id="estado" role="status">Abriendo el panel…</p>
+</main>
+<script>
+// El Legion escribe en enlace.txt la dirección vigente del panel. Se lee del repositorio y no de Pages, que tarda más.
+const REPO = 'https://raw.githubusercontent.com/Ineaki/panel-more/main/enlace.txt';
+const leer = async origen => {
+  const r = await fetch(origen + '?' + Date.now(), { cache: 'no-store' });
+  const url = (await r.text()).trim();
+  if (!r.ok || !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) throw new Error('sin enlace');
+  return url;
+};
+(async () => {
+  try {
+    const url = await leer(REPO).catch(() => leer('enlace.txt'));
+    await fetch(url, { mode: 'no-cors', credentials: 'omit', signal: AbortSignal.timeout(10000) });  // falla si ya no existe
+    location.replace(url);
+  } catch {
+    document.getElementById('estado').textContent =
+      'El panel no está disponible ahora mismo. Esta página lo vuelve a intentar sola cada minuto.';
+    setTimeout(() => location.reload(), 60000);
+  }
+})();
+</script>
+</body>
+</html>
